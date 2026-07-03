@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Beauty Bestseller Dashboard</title>
+    <style>
+        :root {{
+            background: #0f0f1a;
+            color: #edf2f7;
+            accent-color: #00d4ff;
+        }}
+        * {{ box-sizing: border-box; }}
+        body {{ margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f0f1a; color: #edf2f7; }}
+        .page {{ padding: 24px; max-width: 1440px; margin: 0 auto; }}
+        .header {{ display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 24px; }}
+        .headline {{ font-size: 1.8rem; font-weight: 700; }}
+        .subtitle {{ color: #a8b2d1; margin-top: 6px; }}
+        .controls {{ display: flex; flex-wrap: wrap; gap: 12px; }}
+        .search-input {{ width: 280px; padding: 12px 16px; border-radius: 14px; border: 1px solid #2f3452; background: #15172f; color: #edf2f7; }}
+        .section {{ margin-bottom: 24px; }}
+        .filters {{ display: flex; flex-wrap: wrap; gap: 10px; }}
+        .filter-button, .filter-button.active {{ border: 1px solid #2f3452; background: #1a1a2e; color: #edf2f7; padding: 10px 16px; border-radius: 999px; cursor: pointer; transition: transform 0.15s ease, background 0.15s ease; }}
+        .filter-button:hover {{ transform: translateY(-1px); background: rgba(0, 212, 255, 0.12); }}
+        .filter-button.active {{ background: #00d4ff; color: #0f0f1a; border-color: #00b0d8; }}
+        .stats-card {{ display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px; }}
+        .card {{ background: #1a1a2e; border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 22px; }}
+        .card-title {{ font-size: 0.85rem; color: #8fbce6; margin-bottom: 10px; }}
+        .card-value {{ font-size: 1.5rem; font-weight: 700; }}
+        table {{ width: 100%; border-collapse: collapse; min-width: 760px; }}
+        thead th {{ position: sticky; top: 0; background: rgba(26,26,46,0.98); border-bottom: 1px solid #2f3452; color: #edf2f7; padding: 14px 12px; text-align: left; font-size: 0.95rem; }}
+        tbody tr {{ background: #1a1a2e; border-bottom: 1px solid #22253b; }}
+        tbody tr:hover {{ background: #252746; }}
+        td {{ padding: 14px 12px; vertical-align: middle; font-size: 0.95rem; color: #d7dce6; }}
+        .change {{ display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; font-weight: 700; }}
+        .change.up {{ background: rgba(0, 255, 136, 0.12); color: #00ff88; }}
+        .change.down {{ background: rgba(255, 71, 87, 0.12); color: #ff4757; }}
+        .change.same {{ background: rgba(0, 212, 255, 0.12); color: #00d4ff; }}
+        .change.new {{ background: rgba(255, 165, 2, 0.14); color: #ffa502; }}
+        .rating-stars {{ display: inline-flex; gap: 2px; }}
+        .star {{ font-size: 0.95rem; }}
+        .star.filled {{ color: #00d4ff; }}
+        .star.half {{ color: #00d4ff; opacity: 0.9; }}
+        .star.empty {{ color: #2f3452; }}
+        .rating-text {{ margin-left: 8px; color: #a8b2d1; font-size: 0.95rem; }}
+        @media (max-width: 900px) {{
+            .stats-card {{ grid-template-columns: repeat(2, minmax(140px, 1fr)); }}
+        }}
+        @media (max-width: 640px) {{
+            .header, .controls {{ flex-direction: column; align-items: stretch; }}
+            .search-input {{ width: 100%; }}
+        }}
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="header">
+            <div>
+                <div class="headline">Amazon Beauty Bestseller Dashboard</div>
+                <div class="subtitle">오늘 데이터와 이전 CSV를 비교하여 브랜드별 변동, 순위, 평점을 한눈에 확인하세요.</div>
+            </div>
+            <div class="controls">
+                <input id="searchInput" class="search-input" type="search" placeholder="제품명 검색..." />
+                <button class="filter-button active" data-brand="all">All</button>
+            </div>
+        </div>
+
+        <div class="section stats-card">
+            <div class="card"><div class="card-title">전체 제품</div><div class="card-value">50</div></div>
+            <div class="card"><div class="card-title">상승</div><div class="card-value">0</div></div>
+            <div class="card"><div class="card-title">하락</div><div class="card-value">0</div></div>
+            <div class="card"><div class="card-title">신규</div><div class="card-value">0</div></div>
+        </div>
+
+        <div class="section filters">
+            <button class="filter-button" data-brand="Amazon">Amazon</button><button class="filter-button" data-brand="Anua">Anua</button><button class="filter-button" data-brand="BIODANCE">BIODANCE</button><button class="filter-button" data-brand="Blue">Blue</button><button class="filter-button" data-brand="CeraVe">CeraVe</button><button class="filter-button" data-brand="Clean">Clean</button><button class="filter-button" data-brand="Dove">Dove</button><button class="filter-button" data-brand="Dr.Althea">Dr.Althea</button><button class="filter-button" data-brand="EltaMD">EltaMD</button><button class="filter-button" data-brand="Go">Go</button><button class="filter-button" data-brand="La">La</button><button class="filter-button" data-brand="MRS">MRS</button><button class="filter-button" data-brand="Maybelline">Maybelline</button><button class="filter-button" data-brand="Mighty">Mighty</button><button class="filter-button" data-brand="Mrs">Mrs</button><button class="filter-button" data-brand="Mysense">Mysense</button><button class="filter-button" data-brand="Native">Native</button><button class="filter-button" data-brand="Naturium">Naturium</button><button class="filter-button" data-brand="Neutrogena">Neutrogena</button><button class="filter-button" data-brand="Nutrafol">Nutrafol</button><button class="filter-button" data-brand="Paminify">Paminify</button><button class="filter-button" data-brand="PanOxyl">PanOxyl</button><button class="filter-button" data-brand="Salt">Salt</button><button class="filter-button" data-brand="Softsoap">Softsoap</button><button class="filter-button" data-brand="Sun">Sun</button><button class="filter-button" data-brand="The">The</button><button class="filter-button" data-brand="Vanicream">Vanicream</button><button class="filter-button" data-brand="celimax">celimax</button><button class="filter-button" data-brand="e.l.f">e.l.f</button><button class="filter-button" data-brand="eos">eos</button><button class="filter-button" data-brand="essence">essence</button><button class="filter-button" data-brand="medicube">medicube</button><button class="filter-button" data-brand="니조랄">니조랄</button><button class="filter-button" data-brand="도브">도브</button><button class="filter-button" data-brand="바나나보트">바나나보트</button>
+        </div>
+
+        <div class="section table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>변동</th>
+                        <th>제품명</th>
+                        <th>브랜드</th>
+                        <th>평점</th>
+                        <th>리뷰</th>
+                        <th>가격</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-brand="medicube"><td>1</td><td class="change same">➡️<span class="change-label">유지</span></td><td>medicube Toner Pads Zero Pore Pad 2.0 | 각질 제거 및 모공 관리를 위한 이중 텍스처 페이셜 패드, 4.5% AHA 젖산, 0.45% BHA 살리실산 | 모든 한국 스킨 케어에 이상적, 패드 70개(1팩)</td><td>medicube</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 32,159</td></tr>
+<tr data-brand="Mysense"><td>2</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Mysense 애국적인 레드 화이트 및 블루 페이스 헤어 바디 글리터 스틱, 7월 4일 여성용 아동용 의상 및 액세서리, 독립 기념일 미국 국기 메이크업, 250주년 기념 현충일 재향 군인의 날</td><td>Mysense</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 15,415</td></tr>
+<tr data-brand="BIODANCE"><td>3</td><td class="change same">➡️<span class="change-label">유지</span></td><td>BIODANCE 바이오 콜라겐 리얼 딥 마스크, 하이드레이팅 오버나이트 하이드로겔 페이스 마스크, 모공 최소화, 탄력성, 플럼핑, 여행 필수품 및 셀프 케어 선물, 한국 스킨 케어 | 34g(1.19온스) x 4개</td><td>BIODANCE</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 29,347</td></tr>
+<tr data-brand="Amazon"><td>4</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Amazon Basics 개인 위생 및 베이비 케어를 위한 더블 팁 면봉, 면, 다용도, 아기 안전, 500개</td><td>Amazon</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 4,109</td></tr>
+<tr data-brand="Mighty"><td>5</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Mighty Patch Hero Cosmetics 오리지널 - 진드기와 잡티를 위한 하이드로콜로이드 여드름 여드름 패치, 얼굴과 피부를 위한 스팟 트리트먼트 스티커, 비건 및 크루얼티프리 (36개)</td><td>Mighty</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 29,347</td></tr>
+<tr data-brand="eos"><td>6</td><td class="change same">➡️<span class="change-label">유지</span></td><td>eos Shea Better 바디 로션 바닐라 캐시미어, 24시간 수분 스킨 케어, 경량 및 기름지지 않음, 천연 시어, 비건, 바닐라 바디 로션, 473.2ml(16온스)</td><td>eos</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 15,400</td></tr>
+<tr data-brand="Neutrogena"><td>7</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Neutrogena 메이크업 리무버 물티슈, 방수 메이크업을 위한 울트라 소프트 클렌징 페이셜 타월, 알코올 프리, 식물 기반, 50개 (25개 2팩)</td><td>Neutrogena</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 15,400</td></tr>
+<tr data-brand="The"><td>8</td><td class="change same">➡️<span class="change-label">유지</span></td><td>The Ordinary Glycolic Acid 7% Exfoliating Toner, Brightening and Smoothing Daily Toner for More Even-Looking Skin Tone</td><td>The</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 20,852</td></tr>
+<tr data-brand="Mysense"><td>9</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Mysense 애국적인 레드 화이트 및 블루 바디 글리터 스틱, 7월 4일 액세서리, 반짝이는 페이스 헤어 글리터, 7월 4일 의상 여성 아동용, 독립 기념일 250주년 기념 미국 국기 메이크업</td><td>Mysense</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 15,415</td></tr>
+<tr data-brand="Amazon"><td>10</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Amazon Basics 저자극성 면 라운드, 메이크업 제거 및 스킨케어, 100개, 1팩</td><td>Amazon</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 4,572</td></tr>
+<tr data-brand="MRS"><td>11</td><td class="change same">➡️<span class="change-label">유지</span></td><td>MRS. MEYER&#x27;S CLEAN DAY 핸드 솝 리필, 라벤더 향, 100ml(33온스) 병</td><td>MRS</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 7,708</td></tr>
+<tr data-brand="Blue"><td>12</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Blue Lizard, 센서티브 미네랄 자외선 차단제, 산화 아연, SPF 50+, 방수, UVA/UVB 보호 스마트 보틀 기술, 무향</td><td>Blue</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 20,929</td></tr>
+<tr data-brand="Clean"><td>13</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Clean Skin Club Clean Towels XL, 100% USDA 바이오 베이스 페이스 타월, 일회용 페이스 타월, 습진 협회 승인, 메이크업 리무버 드라이 물티슈, 울트라 소프트, 1팩, 50개입</td><td>Clean</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 27,726</td></tr>
+<tr data-brand="Maybelline"><td>14</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Maybelline Lash Sensational Sky 하이 워셔블 마스카라 메이크업, 볼류마이징, 길어짐, 디파이닝, 컬링, 곱셈, 조립 가능한 포뮬러, 블랙키스트 블랙, 1개입</td><td>Maybelline</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 16,713</td></tr>
+<tr data-brand="PanOxyl"><td>15</td><td class="change same">➡️<span class="change-label">유지</span></td><td>PanOxyl 여드름 포밍</td><td>PanOxyl</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 16,481</td></tr>
+<tr data-brand="Amazon"><td>16</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Amazon Basics Gentle &amp; Mild 투명 액체 손 비누 리필, 트리클로산 프리, 피부과 테스트 완료, pH 균형, 크루얼티 프리, 147.3ml(50액량 온스), 1팩 (이전 Solimo)</td><td>Amazon</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 5,962</td></tr>
+<tr data-brand="Neutrogena"><td>17</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Neutrogena 미셀라 워터가 함유된 메이크업 리무버 타월렛, 데일리 알코올 프리, 기름 먼지를 부드럽게 제거하고 방수 메이크업을 간단한 완전 식물 기반 천으로 사용, 25개입</td><td>Neutrogena</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 8,063</td></tr>
+<tr data-brand="EltaMD"><td>18</td><td class="change same">➡️<span class="change-label">유지</span></td><td>EltaMD UV Clear Face Sunscreen SPF, Oil-Free Sunscreen with Zinc Oxide, Dermatologist Recommended</td><td>EltaMD</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 69,507</td></tr>
+<tr data-brand="바나나보트"><td>19</td><td class="change same">➡️<span class="change-label">유지</span></td><td>바나나보트 스포츠 선스크린 스프레이, SPF 30, 리프세이프, 170 g(2팩)</td><td>바나나보트</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 23,741</td></tr>
+<tr data-brand="Amazon"><td>20</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Amazon Basics Epsom Salt Soak, 무향, 황산 마그네슘 USP, 근육 및 발 이완, 재밀봉 가능한 백, 1.4kg(3파운드)</td><td>Amazon</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 5,174</td></tr>
+<tr data-brand="Paminify"><td>21</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Paminify 레드 화이트 블루 헤어 글리터 스틱, 7월 4일 애국 미국 국기 스타 페이스 바디 글리터, 여성용 250번째 독립 기념일 의상, 축구 게임용 방수 치어 글리터 메이크업</td><td>Paminify</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 15,431</td></tr>
+<tr data-brand="eos"><td>22</td><td class="change same">➡️<span class="change-label">유지</span></td><td>eos 바디 워시, 바닐라, 모이스처라이징 크리미 젤 포뮬라, 시어 버터, 글리세린, 비타민 E, pH 균형, 민감한 피부, 비건, 473.2ml(16온스)</td><td>eos</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 15,415</td></tr>
+<tr data-brand="Naturium"><td>23</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Naturium The Glow Getter 멀티 오일 하이드레이팅 바디 워시, 젠틀 클렌저, 479.1g(16.9온스)</td><td>Naturium</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 21,578</td></tr>
+<tr data-brand="니조랄"><td>24</td><td class="change same">➡️<span class="change-label">유지</span></td><td>니조랄 비듬 방지 샴푸</td><td>니조랄</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 24,528</td></tr>
+<tr data-brand="medicube"><td>25</td><td class="change same">➡️<span class="change-label">유지</span></td><td>medicube 콜라겐 젤리 크림 - 나이아신아미드 및 동결 건조 가수 분해 콜라겐 - 피부 장벽 수분 공급 및 24시간 글로우 &amp; 리프트 룩 제공 - 한국 스킨 케어 (500ml(1.69온스) (1팩)</td><td>medicube</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 23,015</td></tr>
+<tr data-brand="La"><td>26</td><td class="change same">➡️<span class="change-label">유지</span></td><td>La Roche-Posay Toleriane 더블 리페어 페이스 모이스처라이저, 데일리 모이스처라이저 페이스 크림, 세라마이드 및 나이아신아마이드 함유, 모든 피부 타입용, 오일 프리, 무향</td><td>La</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 38,600</td></tr>
+<tr data-brand="essence"><td>27</td><td class="change same">➡️<span class="change-label">유지</span></td><td>essence | Lash Princess 인조 속눈썹 효과 마스카라 | 볼류마이징 및 연장 | 크루얼티프리 및 파라벤 프리</td><td>essence</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 12,496</td></tr>
+<tr data-brand="celimax"><td>28</td><td class="change same">➡️<span class="change-label">유지</span></td><td>celimax The Vita A Retinal Shot 타이트닝 부스터 | 0.1% 레티날, 3% 매트릭실, 노화 방지, 모공 최소화, 주름 및 잔주름을 위한 고강도 레티노이드, 단단한 피부, 15ml, 한국 스킨 케어 선물</td><td>celimax</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 27,803</td></tr>
+<tr data-brand="Mrs"><td>29</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Mrs. Meyer&#x27;s Clean Day 액체 손 비누, 동물 실험을 하지 않았고 생분해성 에센셜 오일로 만든 핸드워시 레몬 버베나 향, 354.4g (12온스) - 3팩</td><td>Mrs</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 20,729</td></tr>
+<tr data-brand="medicube"><td>30</td><td class="change same">➡️<span class="change-label">유지</span></td><td>medicube PDRN 연어 DNA가 함유된 핑크 펩타이드 세럼 | 수분 공급 및 탄탄한 피부를 위한 펩타이드 및 나이아신아미드가 함유된 핑크 글로우 세럼 | 고르지 않은 톤 케어 | 한국 스킨케어, 29.5ml(1.01온스)</td><td>medicube</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 29,193</td></tr>
+<tr data-brand="Maybelline"><td>31</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Maybelline Lash Sensational Sky Tubes 튜빙 마스카라, 연장 같은 연장 마스카라, 시어 버터 및 캐스터 오일이 함유된 24시간 아이 메이크업, 베리 블랙, 1개입</td><td>Maybelline</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 16,713</td></tr>
+<tr data-brand="Salt"><td>32</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Salt &amp; Stone 알루미늄 프리 데오도란트 | 여성 및 남성용 초강력 48시간 보호 | 해초 추출물, 나이아신아마이드 및 프리바이오틱스로 제작 | 산탈 및 베티버</td><td>Salt</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 30,892</td></tr>
+<tr data-brand="Anua"><td>33</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Anua PDRN 콜라겐 글로우 페이셜 세럼 스프레이, 하이드레이팅 페이스 미스트, 히알루론산, 이슬 유리 마감, 모든 피부 타입, 즉각적인 플럼핑 보습, 퍼밍 케어, 한국 스킨케어, 100ml(3.3온스)</td><td>Anua</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 32,437</td></tr>
+<tr data-brand="Native"><td>34</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Native 데오도란트, 천연 유래 성분 함유, 72시간 냄새 제어, 여성 및 남성용 데오도란트, 알루미늄 프리, 코코넛 및 바닐라 75.1g(2.6온스)</td><td>Native</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 20,033</td></tr>
+<tr data-brand="Dove"><td>35</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Dove 바디 워시, 피부에 영양을 공급하면서 즉각적으로 부드러운 피부와 지속적인 영양을 위한 천연 영양 공급, 깊은 수분감이 효과적으로 박테리아를 씻어냅니다. 963.9g (34온스)</td><td>Dove</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 16,944</td></tr>
+<tr data-brand="Go"><td>36</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Go Ho 애국적인 레드 화이트 및 블루 글리터 주근깨 얼굴 타투, 7월 4일 주근깨 스파클, 7월 4일 액세서리, 7월 4일 여성 독립 기념일 250주년 기념 미국, 6개</td><td>Go</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 15,415</td></tr>
+<tr data-brand="Vanicream"><td>37</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Vanicream 페이셜 모이스처라이저 - 88.7 ml (3 액량 온스) - 민감한 피부를 가진 사람들을 위한 일반적인 자극제 없음</td><td>Vanicream</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 21,578</td></tr>
+<tr data-brand="도브"><td>38</td><td class="change same">➡️<span class="change-label">유지</span></td><td>도브 부드럽고 매끄러운 피부를 위한 바디 워시</td><td>도브</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 16,944</td></tr>
+<tr data-brand="Softsoap"><td>39</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Softsoap 항균 액체 손 비누, 주방 및 욕실 핸드 솝, 화이트 티 및 베리 향, 1.4L(50온스) 리필</td><td>Softsoap</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 9,221</td></tr>
+<tr data-brand="Neutrogena"><td>40</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Neutrogena Beach Defense 스프레이 자외선 차단제, 광범위한 스펙트럼 SPF 70 빠른 흡수 자외선 차단 바디 스프레이 미스트 방수 오일 프리 UVAUVB 자외선 차단, 184.3g (6.5온스)</td><td>Neutrogena</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 27,123</td></tr>
+<tr data-brand="The"><td>41</td><td class="change same">➡️<span class="change-label">유지</span></td><td>The Ordinary Niacinamide 10% + Zinc 1%, Smoothing Serum for Blemish-Prone Skin</td><td>The</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 9,268</td></tr>
+<tr data-brand="The"><td>42</td><td class="change same">➡️<span class="change-label">유지</span></td><td>The Ordinary 히알루론산 2% + B5, 풍성하고 매끄러운 피부를 위한 멀티 뎁스 하이드레이션 세럼</td><td>The</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 15,292</td></tr>
+<tr data-brand="Dr.Althea"><td>43</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Dr.Althea 345 릴리프 크림 | 수분 공급, 잡티 케어를 위한 PDRN 및 히알루론산 | 센텔라 및 나이아신아미드가 함유된 여드름 후 페이스 모이스처라이저 | 한국 비건 스킨케어, 50ml(1.69온스) (버전 2 - 1팩)</td><td>Dr.Althea</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 41,704</td></tr>
+<tr data-brand="e.l.f"><td>44</td><td class="change same">➡️<span class="change-label">유지</span></td><td>e.l.f. 인스턴트 리프트 눈썹 펜슬</td><td>e.l.f</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 4,634</td></tr>
+<tr data-brand="Nutrafol"><td>45</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Nutrafol 여성용 밸런스 모발 성장 보충제, 만 45세 이상, 눈에 띄게 두꺼운 모발과 두피 커버리지를 위해 임상 테스트 완료, 피부과 전문의 추천 - 1개월 분량</td><td>Nutrafol</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 135,925</td></tr>
+<tr data-brand="BIODANCE"><td>46</td><td class="change same">➡️<span class="change-label">유지</span></td><td>BIODANCE 콜라겐 펩타이드 아이 패치, 얼굴용 주름 방지 및 스마일 라인 패치, 잔주름 및 아이 백용 언더 아이 마스크, 여행 필수품 및 여성용 셀프 케어 선물, 한국 스킨 케어 (60개)</td><td>BIODANCE</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 35,526</td></tr>
+<tr data-brand="Sun"><td>47</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Sun Bum 오리지널 SPF 50 자외선 차단 스프레이 비건 및 암초 친화적(옥티녹산염 및 옥시벤존 프리) 광범위한 스펙트럼 모이스처라이징 UVA/UVB 자외선 차단제, 비타민 E 포함 170g(6온스)</td><td>Sun</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 25,409</td></tr>
+<tr data-brand="CeraVe"><td>48</td><td class="change same">➡️<span class="change-label">유지</span></td><td>CeraVe 수분 공급 페이셜 클렌저 | 히알루론산, 세라마이드, 글리세린이 함유된 거품 없는 클렌저 | 40.6ml(16액량 온스)</td><td>CeraVe</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 24,667</td></tr>
+<tr data-brand="Go"><td>49</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Go Ho 레드 화이트 및 블루 헤어 바디 글리터, 7월 4일 글리터 스틱, 7월 4일 여성 아동용 의상 및 액세서리, 미국 독립 기념일 250주년 기념 애국적인 미국 국기 페이스 글리터</td><td>Go</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 12,326</td></tr>
+<tr data-brand="Vanicream"><td>50</td><td class="change same">➡️<span class="change-label">유지</span></td><td>Vanicream 젠틀 페이셜 클렌저 펌프/디스펜서 포함/향, 글루텐 및 황산염 무첨가/민감한 피부용/236.6ml (8액량 온스)</td><td>Vanicream</td><td><span class="rating-stars"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span></span> <span class="rating-text">5</span></td><td></td><td>KRW 15,400</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const buttons = Array.from(document.querySelectorAll('.filter-button'));
+        const rows = Array.from(document.querySelectorAll('tbody tr'));
+
+        function updateFilter() {
+            const searchText = searchInput.value.trim().toLowerCase();
+            const activeBrand = buttons.find(btn => btn.classList.contains('active')).dataset.brand;
+
+            rows.forEach(row => {
+                const title = row.cells[2].textContent.toLowerCase();
+                const brand = row.dataset.brand.toLowerCase();
+
+                const matchesSearch = !searchText || title.includes(searchText);
+                const matchesBrand = activeBrand === 'all' || brand === activeBrand;
+
+                row.style.display = matchesSearch && matchesBrand ? '' : 'none';
+            });
+        }
+
+        buttons.forEach(button => {
+            button.addEventListener('click', () => {
+                buttons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                updateFilter();
+            });
+        });
+
+        searchInput.addEventListener('input', updateFilter);
+        updateFilter();
+    </script>
+</body>
+</html>
